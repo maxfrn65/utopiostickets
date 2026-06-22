@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: utopios-config
+  namespace: utopios
+data:
+  AWS_REGION: eu-west-3
+  EVENT_SERVICE_URL: "http://event-service:8080"
+  TICKET_SERVICE_URL: "http://ticket-service:8080"
+  S3_BUCKET_TICKETS: "utopios-tickets-AWS_ACCOUNT_ID"
+  AWS_S3_BUCKET_REPORTS: "utopios-reports-AWS_ACCOUNT_ID"
+  DYNAMODB_TABLE_EVENTS: "utopios-events"
+  DYNAMODB_TABLE_BOOKINGS: "utopios-bookings"
+  TICKET_DURATION_MINUTES: "15"
