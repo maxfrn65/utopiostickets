@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bookings-daily-export
+  namespace: utopios
+spec:
+  schedule: "15 2 * * *"
+  concurrencyPolicy: Replace
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: report-job
+            image: utopios/booking-service:1.0.0
+            imagePullPolicy: IfNotPresent
+            env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: batch
+            - name: SPRING_MAIN_WEB_APPLICATION_TYPE
+              value: "none"
+            envFrom:
+            - configMapRef:
+                name: utopios-config
+            - secretRef:
+                name: utopios-aws-credentials

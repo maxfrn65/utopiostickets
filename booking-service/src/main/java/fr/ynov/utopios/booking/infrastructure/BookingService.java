@@ -45,7 +45,7 @@ public class BookingService {
 
         // 3. Réserver les places (Appel POST /reserve)
         eventRestClient.post()
-                .uri("/api/events/{id}/reserve", eventId)
+                .uri("/api/events/{id}/seats/reserve", eventId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new ReserveRequest(quantity))
                 .retrieve()

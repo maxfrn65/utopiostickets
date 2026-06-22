@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>UtopiosTickets — Énoncé de TP & Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #0E1C33;
+    --navy-2: #1A2A45;
+    --blue:   #0057B8;
+    --cyan:   #00AEEF;
+    --cyan-2: #E6F7FE;
+    --ink:    #1f2937;
+    --muted:  #5f6b7c;
+    --line:   #d8dee9;
+    --bg:     #f6f8fb;
+    --paper:  #ffffff;
+    --aws-navy: #232F3E;
+    --aws-orange: #FF9900;
+    --warn:   #f59e0b;
+    --purple: #8b5cf6;
+    --teal:   #0d9488;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 15px; }
+  code, .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }
+
+  header.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--blue) 100%);
+    color: white; padding: 56px 64px 48px; position: relative; overflow: hidden;
+  }
+  header.hero::after {
+    content: ""; position: absolute; right: -120px; bottom: -120px;
+    width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,174,239,0.22), transparent 70%);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--cyan); font-weight: 600;
+    padding: 6px 14px; border: 1px solid rgba(0,174,239,0.35);
+    border-radius: 999px; margin-bottom: 24px;
+  }
+  .brand-dot { width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; }
+  header.hero h1 { font-size: 44px; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.02em; }
+  header.hero p.lead { font-size: 19px; max-width: 860px; color: #d8e3f3; margin: 0; }
+  header.hero .meta { display: flex; gap: 32px; margin-top: 28px; flex-wrap: wrap; }
+  header.hero .meta span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #b8c8e0; }
+  header.hero .meta b { color: white; font-weight: 600; }
+  header.hero .aws-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--aws-orange); color: var(--aws-navy);
+    padding: 4px 12px; border-radius: 4px; font-weight: 700;
+    font-size: 12px; letter-spacing: 0.04em;
+  }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 56px 48px 80px; }
+  section { margin-bottom: 56px; }
+  h2.section-title {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 26px; font-weight: 700; color: var(--navy); margin: 0 0 8px;
+  }
+  h2.section-title .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--navy); color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600;
+  }
+  h2.section-title .bar {
+    flex: 1; height: 2px;
+    background: linear-gradient(90deg, var(--cyan) 0%, transparent 100%);
+    margin-left: 8px;
+  }
+  .section-sub { color: var(--muted); margin: 0 0 28px 50px; font-size: 15px; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .service-card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px; border-left: 4px solid var(--blue);
+  }
+  .service-card.s2 { border-left-color: var(--teal); }
+  .service-card.s3 { border-left-color: var(--purple); }
+  .service-card.s4 { border-left-color: var(--aws-orange); }
+  .service-card h3 {
+    margin: 0 0 4px; color: var(--navy); font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .service-card .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    background: var(--cyan-2); color: var(--blue);
+    padding: 3px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .service-card.s2 .tag { background: #d6f5f2; color: #0b6b62; }
+  .service-card.s3 .tag { background: #F1E8FE; color: #6d28d9; }
+  .service-card.s4 .tag { background: #FFF4D6; color: #B45309; }
+  .service-card .role { color: var(--muted); font-size: 13px; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .service-card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .service-card li { margin-bottom: 6px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: white; border: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--navy); margin: 3px;
+  }
+  .pill.b { background: var(--navy); color: white; border-color: var(--navy); }
+  .pill.aws { background: var(--aws-navy); color: var(--aws-orange); border-color: var(--aws-navy); }
+
+  table.t {
+    width: 100%; border-collapse: collapse; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  table.t th, table.t td { padding: 12px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+  table.t th { background: var(--navy); color: white; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  table.t tr:last-child td { border-bottom: none; }
+  table.t code { background: var(--cyan-2); color: var(--blue); padding: 2px 6px; border-radius: 4px; }
+
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li {
+    padding: 12px 14px 12px 42px; position: relative;
+    background: white; border: 1px solid var(--line);
+    border-radius: 8px; margin-bottom: 8px; font-size: 14px;
+  }
+  .checklist li::before {
+    content: "□"; position: absolute; left: 14px; top: 10px;
+    color: var(--blue); font-size: 20px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .arch-wrap { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 28px; overflow: auto; }
+  .arch-wrap svg { width: 100%; height: auto; min-width: 1280px; }
+
+  .legend {
+    display: flex; gap: 24px; flex-wrap: wrap; margin-top: 18px;
+    padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 3px; }
+  .legend .arrow { width: 22px; height: 0; border-top: 2px solid; position: relative; }
+  .legend .arrow::after {
+    content: ""; position: absolute; right: -1px; top: -5px;
+    border-left: 8px solid currentColor;
+    border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  }
+
+  .callout {
+    background: linear-gradient(135deg, #fff 0%, var(--cyan-2) 100%);
+    border-left: 4px solid var(--cyan);
+    padding: 18px 22px; border-radius: 10px; font-size: 14.5px; color: var(--navy);
+  }
+  .callout b { color: var(--blue); }
+  .callout.aws { background: linear-gradient(135deg, #fff 0%, #FFF4D6 100%); border-left-color: var(--aws-orange); }
+  .callout.aws b { color: #B45309; }
+
+  .flow-steps { counter-reset: step; }
+  .flow-step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: white; border: 1px solid var(--line);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 10px;
+  }
+  .flow-step .n {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px;
+    background: var(--navy); color: var(--cyan);
+  }
+  .flow-step .n.hot { background: #FCEBEB; color: #A32D2D; border: 2px solid #A32D2D; }
+  .flow-step b { color: var(--navy); }
+  .flow-step .desc { font-size: 14px; }
+
+  footer.foot { text-align: center; padding: 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); background: white; }
+  footer.foot b { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand"><span class="brand-dot"></span> Utopios · DevOps & Cloud Native</div>
+  <h1>UtopiosTickets — TP Microservices Cloud</h1>
+  <p class="lead">Concevoir, conteneuriser et déployer sur Kubernetes une <b>billetterie d'événements</b>
+    composée de trois microservices Spring Boot <b>qui collaborent dans un même flux métier</b>,
+    intégrant les vrais services AWS (S3 + DynamoDB), avec un traitement batch planifié.</p>
+  <div class="meta">
+    <span>👥 Public · <b>M1 / M2</b></span>
+    <span>⏱ Durée · <b>2 jours</b></span>
+    <span>🎯 Niveau · <b>intermédiaire</b></span>
+    <span>🧰 Infra · <b>Kind (3 nœuds)</b></span>
+    <span class="aws-badge">aws · eu-west-3</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. CONTEXTE -->
+  <section>
+    <h2 class="section-title"><span class="num">01</span> Contexte<span class="bar"></span></h2>
+    <p class="section-sub">Le scénario métier dans lequel s'inscrit votre travail.</p>
+    <div class="card">
+      <p style="margin-top:0">
+        L'entreprise fictive <b>UtopiosTickets</b> lance une plateforme de billetterie en ligne :
+        des organisateurs publient des événements (concerts, conférences, matchs), des clients
+        réservent des places et reçoivent un <b>billet téléchargeable</b>. La direction technique
+        vous demande une <b>preuve de concept</b> en architecture microservices sur Kubernetes,
+        adossée aux services managés AWS.
+      </p>
+      <p>
+        La particularité de ce TP : la fonctionnalité centrale — <b>réserver des places</b> —
+        ne peut aboutir que si <b>les trois microservices coopèrent</b>. La réservation interroge
+        l'événement, bloque les places, fait générer le billet, puis enregistre le tout.
+        Si un seul service est absent, le flux échoue : c'est précisément ce que vous devrez
+        démontrer (et gérer proprement).
+      </p>
+      <p style="margin-bottom:0">
+        L'environnement d'exécution est un cluster <b>Kind à trois nœuds</b> sur votre poste.
+        Les ressources AWS (buckets S3, tables DynamoDB) sont créées <b>en amont, via AWS CLI
+        exclusivement</b> — pas d'outil d'infrastructure-as-code, pas de console.
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. OBJECTIFS -->
+  <section>
+    <h2 class="section-title"><span class="num">02</span> Objectifs pédagogiques<span class="bar"></span></h2>
+    <p class="section-sub">À la fin du TP, vous devez être capable de…</p>
+    <ul class="checklist">
+      <li>Découper un domaine métier en trois microservices Spring Boot, chacun propriétaire exclusif de ses données.</li>
+      <li>Orchestrer un <b>flux métier multi-services</b> : un service qui appelle deux autres services en HTTP synchrone, dans un ordre précis, avec une logique métier à chaque étape.</li>
+      <li>Exploiter le <b>DNS interne de Kubernetes</b> pour la découverte de services (appels par nom, sans IP codée en dur).</li>
+      <li>Utiliser <b>Amazon DynamoDB</b> pour la persistance NoSQL et <b>Amazon S3</b> pour la génération et la distribution de fichiers (les billets).</li>
+      <li>Propager correctement les erreurs entre services : un conflit métier détecté en aval (plus de places) doit remonter jusqu'au client avec le bon code HTTP.</li>
+      <li>Créer et détruire les ressources AWS via <b>AWS CLI</b> uniquement.</li>
+      <li>Décrire le déploiement en manifestes YAML : namespace, ConfigMap, Secret, Deployments, Services, CronJob.</li>
+      <li>Exposer les microservices sur le poste de travail via des <b>NodePort</b> mappés par Kind.</li>
+      <li>Planifier un traitement batch quotidien qui consolide les réservations vers un stockage d'archives.</li>
+      <li>Gérer les <b>credentials AWS</b> dans un Secret Kubernetes, jamais dans le code ni dans Git.</li>
+    </ul>
+  </section>
+
+  <!-- 3. ARCHITECTURE SVG -->
+  <section>
+    <h2 class="section-title"><span class="num">03</span> Architecture cible<span class="bar"></span></h2>
+    <p class="section-sub">Schéma de référence du système à livrer.</p>
+
+    <div class="arch-wrap">
+      <svg viewBox="0 0 1400 1430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture UtopiosTickets">
+        <defs>
+          <marker id="arrCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#00AEEF"/>
+          </marker>
+          <marker id="arrPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8b5cf6"/>
+          </marker>
+          <marker id="arrTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/>
+          </marker>
+          <marker id="arrAws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#FF9900"/>
+          </marker>
+          <linearGradient id="hostGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0E1C33"/><stop offset="100%" stop-color="#1A2A45"/>
+          </linearGradient>
+          <linearGradient id="ndGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E6F0FA"/><stop offset="100%" stop-color="#F6F8FB"/>
+          </linearGradient>
+          <linearGradient id="awsGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#232F3E"/><stop offset="100%" stop-color="#1A232F"/>
+          </linearGradient>
+          <linearGradient id="s3Grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7AA116"/><stop offset="100%" stop-color="#277116"/>
+          </linearGradient>
+          <linearGradient id="ddbGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4053D6"/><stop offset="100%" stop-color="#3334B9"/>
+          </linearGradient>
+          <style>
+            .lbl { font: 600 13px 'Plus Jakarta Sans', sans-serif; fill: #0E1C33; }
+            .lbl-w { font: 600 13px 'Plus Jakarta Sans', sans-serif; fill: white; }
+            .small { font: 500 11px 'Plus Jakarta Sans', sans-serif; fill: #5f6b7c; }
+            .small-w { font: 500 11px 'Plus Jakarta Sans', sans-serif; fill: #b8c8e0; }
+            .mono-s { font: 500 11px 'JetBrains Mono', monospace; fill: #0057B8; }
+            .mono-w { font: 500 11px 'JetBrains Mono', monospace; fill: #00AEEF; }
+            .mono-aws { font: 500 11px 'JetBrains Mono', monospace; fill: #FF9900; }
+            .title-s { font: 700 14px 'Plus Jakarta Sans', sans-serif; fill: #0E1C33; }
+            .title-w { font: 700 14px 'Plus Jakarta Sans', sans-serif; fill: white; }
+            .title-aws { font: 700 16px 'Plus Jakarta Sans', sans-serif; fill: #FF9900; }
+            .section-lbl { font: 700 11px 'Plus Jakarta Sans', sans-serif; fill: #5f6b7c; letter-spacing: 0.12em; text-transform: uppercase; }
+          </style>
+          <symbol id="icoS3" viewBox="0 0 40 40">
+            <path d="M8 10 L32 10 L30 32 L10 32 Z" fill="url(#s3Grad)" stroke="white" stroke-width="1.5"/>
+            <ellipse cx="20" cy="10" rx="12" ry="3" fill="#A8DA73"/>
+            <text x="20" y="24" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10" font-weight="800" fill="white">S3</text>
+          </symbol>
+          <symbol id="icoDDB" viewBox="0 0 40 40">
+            <ellipse cx="20" cy="9" rx="14" ry="4" fill="#5B6BE8"/>
+            <path d="M6 9 L6 31 Q 20 35 34 31 L34 9" fill="url(#ddbGrad)" stroke="white" stroke-width="1.5"/>
+            <ellipse cx="20" cy="9" rx="14" ry="4" fill="none" stroke="white" stroke-width="1.5"/>
+            <path d="M6 18 Q 20 22 34 18" fill="none" stroke="white" stroke-width="1" opacity="0.5"/>
+            <path d="M6 25 Q 20 29 34 25" fill="none" stroke="white" stroke-width="1" opacity="0.5"/>
+          </symbol>
+          <symbol id="icoAws" viewBox="0 0 60 36">
+            <text x="6" y="26" font-family="Plus Jakarta Sans" font-size="22" font-weight="800" fill="#FF9900">aws</text>
+            <path d="M6 30 Q 22 36 38 32" fill="none" stroke="#FF9900" stroke-width="2.5" stroke-linecap="round"/>
+          </symbol>
+        </defs>
+
+        <!-- ============ PC HÔTE ============ -->
+        <rect x="20" y="20" width="1360" height="160" rx="14" fill="url(#hostGrad)"/>
+        <text x="44" y="50" class="title-w">💻 PC hôte de l'apprenant</text>
+        <text x="44" y="68" class="small-w">Navigateur · curl · Postman — consommation des microservices depuis l'extérieur du cluster</text>
+
+        <g transform="translate(120,90)">
+          <rect width="320" height="70" rx="10" fill="#1A2A45" stroke="#00AEEF" stroke-width="1.5"/>
+          <text x="20" y="26" class="title-w">http://localhost:8081</text>
+          <text x="20" y="48" class="mono-w">→ /api/events</text>
+          <text x="20" y="62" class="small-w">Événements et places</text>
+        </g>
+        <g transform="translate(540,90)">
+          <rect width="320" height="70" rx="10" fill="#1A2A45" stroke="#00AEEF" stroke-width="1.5"/>
+          <text x="20" y="26" class="title-w">http://localhost:8082</text>
+          <text x="20" y="48" class="mono-w">→ /api/tickets</text>
+          <text x="20" y="62" class="small-w">Billets (téléchargement)</text>
+        </g>
+        <g transform="translate(960,90)">
+          <rect width="320" height="70" rx="10" fill="#1A2A45" stroke="#00AEEF" stroke-width="1.5"/>
+          <text x="20" y="26" class="title-w">http://localhost:8083</text>
+          <text x="20" y="48" class="mono-w">→ /api/bookings</text>
+          <text x="20" y="62" class="small-w">Réservations ★ flux principal</text>
+        </g>
+
+        <!-- ============ MAPPING PORTS ============ -->
+        <text x="700" y="210" text-anchor="middle" class="section-lbl">Kind extraPortMappings — containerPort : hostPort</text>
+        <line x1="280" y1="180" x2="280" y2="270" stroke="#00AEEF" stroke-width="2" marker-end="url(#arrCyan)"/>
+        <line x1="700" y1="180" x2="700" y2="270" stroke="#00AEEF" stroke-width="2" marker-end="url(#arrCyan)"/>
+        <line x1="1120" y1="180" x2="1120" y2="270" stroke="#00AEEF" stroke-width="2" marker-end="url(#arrCyan)"/>
+        <rect x="225" y="220" width="110" height="32" rx="6" fill="#E6F7FE" stroke="#00AEEF"/>
+        <text x="280" y="240" text-anchor="middle" class="mono-s">30081 : 8081</text>
+        <rect x="645" y="220" width="110" height="32" rx="6" fill="#E6F7FE" stroke="#00AEEF"/>
+        <text x="700" y="240" text-anchor="middle" class="mono-s">30082 : 8082</text>
+        <rect x="1065" y="220" width="110" height="32" rx="6" fill="#E6F7FE" stroke="#00AEEF"/>
+        <text x="1120" y="240" text-anchor="middle" class="mono-s">30083 : 8083</text>
+
+        <!-- ============ CLUSTER KIND ============ -->
+        <rect x="20" y="280" width="1360" height="660" rx="14" fill="#F6F8FB" stroke="#0057B8" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="44" y="310" class="title-s">⎈ Cluster Kubernetes "utopios" — kind v0.24+</text>
+
+        <g transform="translate(44, 330)">
+          <rect width="400" height="56" rx="10" fill="url(#ndGrad)" stroke="#0057B8"/>
+          <circle cx="24" cy="28" r="10" fill="#0057B8"/>
+          <text x="44" y="26" class="lbl">Node 1 — control-plane</text>
+          <text x="44" y="44" class="small">utopios-control-plane · extraPortMappings actifs</text>
+        </g>
+        <g transform="translate(480, 330)">
+          <rect width="400" height="56" rx="10" fill="url(#ndGrad)" stroke="#0057B8"/>
+          <circle cx="24" cy="28" r="10" fill="#00AEEF"/>
+          <text x="44" y="26" class="lbl">Node 2 — worker</text>
+          <text x="44" y="44" class="small">utopios-worker · pods applicatifs</text>
+        </g>
+        <g transform="translate(916, 330)">
+          <rect width="400" height="56" rx="10" fill="url(#ndGrad)" stroke="#0057B8"/>
+          <circle cx="24" cy="28" r="10" fill="#00AEEF"/>
+          <text x="44" y="26" class="lbl">Node 3 — worker</text>
+          <text x="44" y="44" class="small">utopios-worker2 · pods applicatifs</text>
+        </g>
+
+        <!-- NAMESPACE -->
+        <rect x="44" y="404" width="1312" height="516" rx="12" fill="white" stroke="#0E1C33" stroke-width="1.5"/>
+        <text x="60" y="430" class="section-lbl">Namespace · utopios</text>
+
+        <!-- Ressources partagées -->
+        <g transform="translate(60, 448)">
+          <rect width="200" height="380" rx="10" fill="#0E1C33"/>
+          <text x="100" y="24" text-anchor="middle" class="title-w">Ressources partagées</text>
+
+          <g transform="translate(14, 44)">
+            <rect width="172" height="116" rx="8" fill="#1A2A45" stroke="#00AEEF"/>
+            <text x="12" y="22" class="lbl-w">📄 ConfigMap</text>
+            <text x="12" y="40" class="mono-w">utopios-config</text>
+            <line x1="12" y1="50" x2="160" y2="50" stroke="#5f6b7c" stroke-dasharray="2 2"/>
+            <text x="12" y="66" class="small-w">AWS_REGION</text>
+            <text x="12" y="80" class="small-w">DYNAMODB_TABLE_*</text>
+            <text x="12" y="94" class="small-w">S3_BUCKET_*</text>
+            <text x="12" y="110" class="small-w">EVENT/TICKET_SERVICE_URL</text>
+          </g>
+
+          <g transform="translate(14, 172)">
+            <rect width="172" height="112" rx="8" fill="#1A2A45" stroke="#FF9900"/>
+            <text x="12" y="22" class="lbl-w">🔒 Secret</text>
+            <text x="12" y="40" class="mono-w" style="fill:#FF9900">utopios-aws-credentials</text>
+            <line x1="12" y1="50" x2="160" y2="50" stroke="#5f6b7c" stroke-dasharray="2 2"/>
+            <text x="12" y="66" class="small-w">AWS_ACCESS_KEY_ID</text>
+            <text x="12" y="80" class="small-w">AWS_SECRET_ACCESS_KEY</text>
+            <text x="12" y="100" class="small-w" style="fill:#FF9900;font-weight:700">→ auth vers AWS réel</text>
+          </g>
+
+          <g transform="translate(14, 296)">
+            <text x="0" y="14" class="small-w">Injecté dans chaque pod :</text>
+            <text x="0" y="32" class="mono-w" style="fill:white">envFrom:</text>
+            <text x="10" y="48" class="mono-w" style="fill:white">- configMapRef</text>
+            <text x="10" y="64" class="mono-w" style="fill:white">- secretRef</text>
+          </g>
+        </g>
+
+        <!-- event-service -->
+        <g transform="translate(280, 448)">
+          <rect width="340" height="196" rx="10" fill="white" stroke="#0057B8" stroke-width="2"/>
+          <rect width="340" height="36" rx="10" fill="#0057B8"/>
+          <text x="16" y="24" class="title-w">🎤 event-service</text>
+          <text x="270" y="24" class="lbl-w" style="font-size:11px">Spring Boot</text>
+          <text x="16" y="58" class="lbl">Service · NodePort</text>
+          <rect x="16" y="66" width="308" height="28" rx="6" fill="#E6F7FE" stroke="#00AEEF"/>
+          <text x="26" y="85" class="mono-s">nodePort: 30081 → port: 8080</text>
+          <text x="16" y="116" class="lbl">Deployment · Pod (replicas: 1)</text>
+          <rect x="16" y="124" width="308" height="30" rx="6" fill="#F6F8FB" stroke="#d8dee9"/>
+          <text x="26" y="143" class="mono-s">utopios/event-service:1.0.0</text>
+          <text x="16" y="172" class="small">→ AWS DynamoDB · table <tspan class="mono-s">utopios-events</tspan></text>
+          <text x="16" y="187" class="small">Expose : CRUD événements + réservation de places</text>
+        </g>
+
+        <!-- ticket-service -->
+        <g transform="translate(640, 448)">
+          <rect width="340" height="196" rx="10" fill="white" stroke="#0d9488" stroke-width="2"/>
+          <rect width="340" height="36" rx="10" fill="#0d9488"/>
+          <text x="16" y="24" class="title-w">🎟 ticket-service</text>
+          <text x="270" y="24" class="lbl-w" style="font-size:11px">Spring Boot</text>
+          <text x="16" y="58" class="lbl">Service · NodePort</text>
+          <rect x="16" y="66" width="308" height="28" rx="6" fill="#d6f5f2" stroke="#0d9488"/>
+          <text x="26" y="85" class="mono-s" style="fill:#0b6b62">nodePort: 30082 → port: 8080</text>
+          <text x="16" y="116" class="lbl">Deployment · Pod (replicas: 1)</text>
+          <rect x="16" y="124" width="308" height="30" rx="6" fill="#F6F8FB" stroke="#d8dee9"/>
+          <text x="26" y="143" class="mono-s" style="fill:#0b6b62">utopios/ticket-service:1.0.0</text>
+          <text x="16" y="172" class="small">→ AWS S3 · bucket <tspan class="mono-s" style="fill:#0b6b62">utopios-tickets-…</tspan></text>
+          <text x="16" y="187" class="small">Génère les billets (fichiers) + URLs de téléchargement</text>
+        </g>
+
+        <!-- booking-service -->
+        <g transform="translate(1000, 448)">
+          <rect width="340" height="196" rx="10" fill="white" stroke="#8b5cf6" stroke-width="2"/>
+          <rect width="340" height="36" rx="10" fill="#8b5cf6"/>
+          <text x="16" y="24" class="title-w">🧾 booking-service ★</text>
+          <text x="270" y="24" class="lbl-w" style="font-size:11px">Spring Boot</text>
+          <text x="16" y="58" class="lbl">Service · NodePort</text>
+          <rect x="16" y="66" width="308" height="28" rx="6" fill="#F1E8FE" stroke="#8b5cf6"/>
+          <text x="26" y="85" class="mono-s" style="fill:#6d28d9">nodePort: 30083 → port: 8080</text>
+          <text x="16" y="116" class="lbl">Deployment · Pod (replicas: 1)</text>
+          <rect x="16" y="124" width="308" height="30" rx="6" fill="#F6F8FB" stroke="#d8dee9"/>
+          <text x="26" y="143" class="mono-s" style="fill:#6d28d9">utopios/booking-service:1.0.0</text>
+          <text x="16" y="172" class="small">→ AWS DynamoDB · table <tspan class="mono-s" style="fill:#6d28d9">utopios-bookings</tspan></text>
+          <text x="16" y="187" class="small">ORCHESTRATEUR : appelle event puis ticket</text>
+        </g>
+
+        <!-- ===== Flèches inter-services (arcs au-dessus des cartes) ===== -->
+        <!-- ① + ② booking → event -->
+        <path d="M 1100 448 Q 700 386 480 448" stroke="#8b5cf6" stroke-width="2.5" fill="none" marker-end="url(#arrPurple)"/>
+        <rect x="618" y="395" width="240" height="22" rx="4" fill="white" stroke="#8b5cf6"/>
+        <text x="738" y="410" text-anchor="middle" class="mono-s" style="fill:#6d28d9">①② GET event + POST seats/reserve</text>
+
+        <!-- ③ booking → ticket -->
+        <path d="M 1170 644 Q 1000 700 832 644" stroke="#8b5cf6" stroke-width="2.5" fill="none" marker-end="url(#arrPurple)"/>
+        <rect x="908" y="676" width="190" height="22" rx="4" fill="white" stroke="#8b5cf6"/>
+        <text x="1003" y="691" text-anchor="middle" class="mono-s" style="fill:#6d28d9">③ POST /api/tickets</text>
+
+        <!-- CRONJOB -->
+        <g transform="translate(280, 724)">
+          <rect width="1060" height="64" rx="10" fill="#0E1C33"/>
+          <text x="20" y="26" class="title-w">⏰ CronJob · bookings-daily-export</text>
+          <text x="20" y="46" class="small-w">Planification <tspan class="mono-w">15 2 * * *</tspan> · Scan <tspan class="mono-w">utopios-bookings</tspan> (DynamoDB) → écriture <tspan class="mono-w">s3://utopios-reports-…/bookings/YYYY-MM-DD/bookings-export.json</tspan></text>
+        </g>
+
+        <!-- Sorties AWS -->
+        <g transform="translate(280, 804)">
+          <text x="0" y="14" class="section-lbl">Sortie réseau du cluster · AWS SDK v2 (HTTPS)</text>
+          <line x1="170" y1="28" x2="170" y2="100" stroke="#FF9900" stroke-width="2" marker-end="url(#arrAws)"/>
+          <line x1="530" y1="28" x2="530" y2="100" stroke="#FF9900" stroke-width="2" marker-end="url(#arrAws)"/>
+          <line x1="890" y1="28" x2="890" y2="100" stroke="#FF9900" stroke-width="2" marker-end="url(#arrAws)"/>
+          <rect x="115" y="46" width="110" height="22" rx="4" fill="#FFF4D6" stroke="#FF9900"/>
+          <text x="170" y="62" text-anchor="middle" class="mono-aws" style="fill:#B45309">DynamoDB API</text>
+          <rect x="475" y="46" width="110" height="22" rx="4" fill="#FFF4D6" stroke="#FF9900"/>
+          <text x="530" y="62" text-anchor="middle" class="mono-aws" style="fill:#B45309">S3 API</text>
+          <rect x="835" y="46" width="110" height="22" rx="4" fill="#FFF4D6" stroke="#FF9900"/>
+          <text x="890" y="62" text-anchor="middle" class="mono-aws" style="fill:#B45309">DynamoDB API</text>
+        </g>
+
+        <!-- ============ AWS CLOUD ============ -->
+        <rect x="20" y="960" width="1360" height="280" rx="14" fill="url(#awsGrad)" stroke="#FF9900" stroke-width="2"/>
+        <use href="#icoAws" x="36" y="974" width="80" height="48"/>
+        <text x="130" y="1002" class="title-aws">Cloud — Région eu-west-3 (Paris)</text>
+        <text x="130" y="1022" class="small-w">Compte AWS de formation · Ressources créées en amont via AWS CLI (scripts/aws-create-resources.sh)</text>
+
+        <!-- S3 -->
+        <g transform="translate(60, 1044)">
+          <rect width="620" height="180" rx="12" fill="white" stroke="#7AA116" stroke-width="2"/>
+          <use href="#icoS3" x="20" y="18" width="44" height="44"/>
+          <text x="78" y="34" class="title-s" style="fill:#277116">Amazon S3</text>
+          <text x="78" y="52" class="small">Object Storage · billets et exports</text>
+          <g transform="translate(20, 78)">
+            <rect width="580" height="42" rx="6" fill="#EAF5E1" stroke="#7AA116"/>
+            <use href="#icoS3" x="6" y="6" width="30" height="30"/>
+            <text x="46" y="20" class="lbl" style="fill:#277116">utopios-tickets-&lt;ACCOUNT_ID&gt;</text>
+            <text x="46" y="34" class="small">Billets générés · SSE-S3 · PublicAccessBlock activé</text>
+            <text x="450" y="28" class="mono-s" style="fill:#277116">tickets/{bookingId}.txt</text>
+          </g>
+          <g transform="translate(20, 128)">
+            <rect width="580" height="42" rx="6" fill="#EAF5E1" stroke="#7AA116"/>
+            <use href="#icoS3" x="6" y="6" width="30" height="30"/>
+            <text x="46" y="20" class="lbl" style="fill:#277116">utopios-reports-&lt;ACCOUNT_ID&gt;</text>
+            <text x="46" y="34" class="small">Exports du CronJob · arborescence bookings/YYYY-MM-DD/</text>
+            <text x="468" y="28" class="mono-s" style="fill:#277116">exports JSON</text>
+          </g>
+        </g>
+
+        <!-- DynamoDB -->
+        <g transform="translate(720, 1044)">
+          <rect width="620" height="180" rx="12" fill="white" stroke="#4053D6" stroke-width="2"/>
+          <use href="#icoDDB" x="20" y="18" width="44" height="44"/>
+          <text x="78" y="34" class="title-s" style="fill:#3334B9">Amazon DynamoDB</text>
+          <text x="78" y="52" class="small">NoSQL Key/Value · mode PAY_PER_REQUEST</text>
+          <g transform="translate(20, 78)">
+            <rect width="580" height="42" rx="6" fill="#EAEBFA" stroke="#4053D6"/>
+            <use href="#icoDDB" x="6" y="6" width="30" height="30"/>
+            <text x="46" y="20" class="lbl" style="fill:#3334B9">utopios-events</text>
+            <text x="46" y="34" class="small">Événements + compteur de places disponibles</text>
+            <text x="468" y="28" class="mono-s" style="fill:#3334B9">PK = id</text>
+          </g>
+          <g transform="translate(20, 128)">
+            <rect width="580" height="42" rx="6" fill="#EAEBFA" stroke="#4053D6"/>
+            <use href="#icoDDB" x="6" y="6" width="30" height="30"/>
+            <text x="46" y="20" class="lbl" style="fill:#3334B9">utopios-bookings</text>
+            <text x="46" y="34" class="small">Réservations · GSI customer-index pour recherche par client</text>
+            <text x="430" y="28" class="mono-s" style="fill:#3334B9">PK = id · GSI</text>
+          </g>
+        </g>
+
+        <!-- ============ BOOTSTRAP ============ -->
+        <rect x="20" y="1260" width="1360" height="150" rx="14" fill="white" stroke="#d8dee9"/>
+        <text x="44" y="1288" class="title-s">Bootstrap du projet — séquence d'initialisation</text>
+        <text x="44" y="1306" class="small">Étapes ordonnées à exécuter une seule fois pour rendre le système opérationnel.</text>
+
+        <g transform="translate(44, 1322)">
+          <rect width="252" height="74" rx="8" fill="#FFF4D6" stroke="#FF9900"/>
+          <text x="16" y="24" class="lbl" style="fill:#B45309">① Ressources AWS</text>
+          <text x="16" y="44" class="small">S3 + DynamoDB (AWS CLI)</text>
+          <text x="16" y="60" class="mono-s" style="fill:#B45309">aws-create-resources.sh</text>
+        </g>
+        <g transform="translate(316, 1322)">
+          <rect width="252" height="74" rx="8" fill="#F6F8FB" stroke="#0057B8"/>
+          <text x="16" y="24" class="lbl">② Cluster Kind</text>
+          <text x="16" y="44" class="small">1 control-plane + 2 workers</text>
+          <text x="16" y="60" class="mono-s">kind/kind-config.yaml</text>
+        </g>
+        <g transform="translate(588, 1322)">
+          <rect width="252" height="74" rx="8" fill="#F6F8FB" stroke="#0057B8"/>
+          <text x="16" y="24" class="lbl">③ Images dans Kind</text>
+          <text x="16" y="44" class="small">Build local + injection</text>
+          <text x="16" y="60" class="mono-s">kind load docker-image …</text>
+        </g>
+        <g transform="translate(860, 1322)">
+          <rect width="252" height="74" rx="8" fill="#FFF4D6" stroke="#FF9900"/>
+          <text x="16" y="24" class="lbl" style="fill:#B45309">④ Secret K8s</text>
+          <text x="16" y="44" class="small">Credentials AWS via kubectl</text>
+          <text x="16" y="60" class="mono-s" style="fill:#B45309">kubectl create secret …</text>
+        </g>
+        <g transform="translate(1132, 1322)">
+          <rect width="228" height="74" rx="8" fill="#F6F8FB" stroke="#0057B8"/>
+          <text x="16" y="24" class="lbl">⑤ Déploiement</text>
+          <text x="16" y="44" class="small">Application des manifestes</text>
+          <text x="16" y="60" class="mono-s">kubectl apply -f k8s/</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span><span class="sw" style="background:#0057B8"></span> event (DynamoDB)</span>
+        <span><span class="sw" style="background:#0d9488"></span> ticket (S3)</span>
+        <span><span class="sw" style="background:#8b5cf6"></span> booking (orchestrateur, DynamoDB)</span>
+        <span><span class="sw" style="background:#FF9900"></span> AWS Cloud / SDK</span>
+        <span><span class="sw" style="background:#277116"></span> Amazon S3</span>
+        <span><span class="sw" style="background:#3334B9"></span> Amazon DynamoDB</span>
+        <span><span class="arrow" style="color:#00AEEF"></span> Exposition externe (NodePort)</span>
+        <span><span class="arrow" style="color:#8b5cf6"></span> Appel HTTP inter-services</span>
+        <span><span class="arrow" style="color:#FF9900"></span> Appel sortant vers AWS (HTTPS)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LE FLUX MÉTIER -->
+  <section>
+    <h2 class="section-title"><span class="num">04</span> Le flux métier central<span class="bar"></span></h2>
+    <p class="section-sub">Ce que doit faire le système quand un client réserve des places — la séquence à respecter.</p>
+
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="n">1</div>
+        <div class="desc">Le client envoie sa demande de réservation au <b>service de réservation</b> :
+          son nom, l'identifiant de l'événement, le nombre de places souhaité. <b>Il ne fournit jamais le prix.</b></div>
+      </div>
+      <div class="flow-step">
+        <div class="n hot">2</div>
+        <div class="desc"><b>★ Appel inter-services :</b> le service de réservation interroge le
+          <b>service événements</b> pour obtenir les informations de l'événement — notamment son
+          <b>prix unitaire</b> et le nombre de places restantes.</div>
+      </div>
+      <div class="flow-step">
+        <div class="n hot">3</div>
+        <div class="desc"><b>★ Appel inter-services :</b> le service de réservation demande au
+          <b>service événements</b> de <b>bloquer les places</b>. Si l'événement n'a plus assez de
+          places disponibles, le service événements refuse avec un <b>conflit (HTTP 409)</b> —
+          et cette erreur doit remonter telle quelle jusqu'au client final.</div>
+      </div>
+      <div class="flow-step">
+        <div class="n hot">4</div>
+        <div class="desc"><b>★ Appel inter-services :</b> le service de réservation demande au
+          <b>service billets</b> de générer le billet. Celui-ci fabrique un <b>fichier billet</b>
+          (références, titulaire, événement, places, montant), le dépose dans le <b>bucket S3</b>,
+          et renvoie une <b>URL de téléchargement à durée limitée</b>.</div>
+      </div>
+      <div class="flow-step">
+        <div class="n">5</div>
+        <div class="desc">Le service de réservation calcule le montant total (prix × quantité),
+          <b>persiste la réservation</b> dans sa table DynamoDB (avec la référence du billet et
+          son URL), puis renvoie au client la réservation complète — billet téléchargeable inclus.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 18px;">
+      <b>Le point clé du TP :</b> aucun service n'est facultatif. Sans le service événements,
+      pas de prix ni de places. Sans le service billets, pas de billet. Vous devrez démontrer
+      le comportement du système quand l'un des services est arrêté (réponse d'erreur propre,
+      pas de blocage infini, pas de réservation à moitié créée silencieusement).
+    </div>
+  </section>
+
+  <!-- 5. PÉRIMÈTRE FONCTIONNEL -->
+  <section>
+    <h2 class="section-title"><span class="num">05</span> Périmètre fonctionnel<span class="bar"></span></h2>
+    <p class="section-sub">Comportement attendu de chaque composant — le « quoi », pas le « comment ».</p>
+
+    <div class="grid-2">
+      <div class="service-card">
+        <h3>event-service <span class="tag">Amazon DynamoDB</span></h3>
+        <p class="role">Catalogue des événements et gestion des places</p>
+        <ul>
+          <li>Exposer une API REST permettant de créer, lire et lister des événements.</li>
+          <li>Un événement comporte au minimum : un identifiant, un nom, un lieu, une date, une capacité totale, un <b>compteur de places disponibles</b>, un prix unitaire.</li>
+          <li>À la création, toutes les places sont disponibles.</li>
+          <li>Exposer une opération de <b>réservation de places</b> destinée au service de réservation : elle décrémente le compteur, ou refuse avec un conflit si la quantité demandée dépasse les places restantes.</li>
+          <li>Renvoyer une erreur claire si l'événement demandé n'existe pas.</li>
+        </ul>
+      </div>
+
+      <div class="service-card s2">
+        <h3>ticket-service <span class="tag">Amazon S3</span></h3>
+        <p class="role">Génération et distribution des billets</p>
+        <ul>
+          <li>Exposer une opération de <b>génération de billet</b> destinée au service de réservation : elle reçoit les informations de la réservation (titulaire, événement, lieu, date, quantité, montant).</li>
+          <li>Produire un <b>fichier billet lisible</b> contenant ces informations, et le déposer dans le bucket S3 sous un chemin dérivé de l'identifiant de réservation.</li>
+          <li>Renvoyer une <b>URL de téléchargement à durée de validité limitée et configurable</b>, sans jamais exposer le bucket publiquement.</li>
+          <li>Permettre de régénérer une URL de téléchargement pour un billet déjà émis.</li>
+          <li>Le bucket doit être <b>sécurisé</b> : pas d'accès public, chiffrement au repos.</li>
+        </ul>
+      </div>
+
+      <div class="service-card s3">
+        <h3>booking-service ★ <span class="tag">DynamoDB + 3 appels HTTP</span></h3>
+        <p class="role">Orchestration des réservations</p>
+        <ul>
+          <li>Exposer une API REST permettant de créer une réservation, la consulter, et lister les réservations d'un client.</li>
+          <li>À la création, dérouler <b>la séquence décrite en section 04</b> : interroger l'événement, bloquer les places, faire générer le billet, persister.</li>
+          <li>Le montant total est calculé côté serveur à partir du prix renvoyé par le service événements — <b>jamais à partir d'une donnée fournie par le client</b>.</li>
+          <li>Propager fidèlement les erreurs des services aval : conflit de places → conflit pour le client ; événement inconnu → introuvable ; service injoignable → indisponibilité, sans blocage infini.</li>
+          <li>Persister la réservation avec la référence et l'URL du billet, et permettre la recherche par nom de client.</li>
+        </ul>
+      </div>
+
+      <div class="service-card s4">
+        <h3>report-job <span class="tag">CronJob · DynamoDB → S3</span></h3>
+        <p class="role">Traitement batch planifié</p>
+        <ul>
+          <li>S'exécuter une fois par jour à une heure définie via Kubernetes.</li>
+          <li>Parcourir l'intégralité des réservations stockées dans DynamoDB.</li>
+          <li>Produire un export consolidé au format structuré (JSON).</li>
+          <li>Déposer cet export dans le bucket d'archives, sous un chemin incluant la date du jour.</li>
+          <li>S'exécuter sans intervention humaine et journaliser sa progression. Il accède aux données <b>directement via AWS</b> (pas d'appel aux microservices).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CONTRAINTES -->
+  <section>
+    <h2 class="section-title"><span class="num">06</span> Contraintes techniques<span class="bar"></span></h2>
+    <p class="section-sub">Stack imposée et règles d'infrastructure à respecter.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy)">Applicatif</h3>
+        <div style="margin-bottom: 14px">
+          <span class="pill b">Java 21</span>
+          <span class="pill b">Spring Boot 3.x</span>
+          <span class="pill">Maven</span>
+          <span class="pill aws">AWS SDK v2</span>
+          <span class="pill">REST/JSON</span>
+        </div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14px;">
+          <li>Chaque microservice est un projet Maven indépendant avec sa propre image conteneur.</li>
+          <li>Les appels inter-services se font en <b>HTTP, par nom de Service Kubernetes</b> — aucune IP codée en dur, aucun annuaire applicatif externe.</li>
+          <li>Toute la configuration (région AWS, noms de tables/buckets, URLs des autres services) est lue depuis des <b>variables d'environnement</b>.</li>
+          <li><b>Aucun credential AWS</b> dans le code source, les images, ou le dépôt Git.</li>
+          <li>Chaque service expose des sondes de santé exploitables par Kubernetes.</li>
+          <li>Les appels inter-services ont un <b>délai d'attente borné</b> : un service en panne ne doit pas geler les requêtes indéfiniment.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--navy)">Infrastructure</h3>
+        <div style="margin-bottom: 14px">
+          <span class="pill b">Kind</span>
+          <span class="pill b">3 nœuds</span>
+          <span class="pill">Docker</span>
+          <span class="pill">kubectl</span>
+          <span class="pill aws">AWS CLI v2</span>
+        </div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14px;">
+          <li>Le cluster comporte <b>un control-plane et deux workers</b> sur la machine de l'apprenant.</li>
+          <li>Les trois microservices sont accessibles depuis le poste via <code>localhost:8081</code>, <code>:8082</code>, <code>:8083</code> (NodePort mappés par Kind).</li>
+          <li>Les ressources AWS sont créées et détruites <b>via AWS CLI uniquement</b> — pas de Terraform, pas de CloudFormation, pas de console.</li>
+          <li>Toutes les ressources Kubernetes vivent dans un namespace dédié.</li>
+          <li>Le déploiement complet doit tenir en un <code>kubectl apply -f k8s/</code> (hors Secret, créé séparément).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <table class="t">
+        <thead>
+          <tr><th>Ressource</th><th>Type</th><th>Rôle attendu</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>utopios-tickets-&lt;ACCOUNT_ID&gt;</code></td>
+            <td><span class="pill" style="background:#EAF5E1;color:#277116;border-color:#7AA116;font-weight:600">S3 bucket</span></td>
+            <td>Stockage des billets générés par le service billets.</td>
+          </tr>
+          <tr>
+            <td><code>utopios-reports-&lt;ACCOUNT_ID&gt;</code></td>
+            <td><span class="pill" style="background:#EAF5E1;color:#277116;border-color:#7AA116;font-weight:600">S3 bucket</span></td>
+            <td>Dépôt des exports quotidiens produits par le CronJob.</td>
+          </tr>
+          <tr>
+            <td><code>utopios-events</code></td>
+            <td><span class="pill" style="background:#EAEBFA;color:#3334B9;border-color:#4053D6;font-weight:600">DynamoDB table</span></td>
+            <td>Événements et compteur de places (PK : <code>id</code>).</td>
+          </tr>
+          <tr>
+            <td><code>utopios-bookings</code></td>
+            <td><span class="pill" style="background:#EAEBFA;color:#3334B9;border-color:#4053D6;font-weight:600">DynamoDB table</span></td>
+            <td>Réservations (PK : <code>id</code> + index secondaire pour la recherche par client).</td>
+          </tr>
+          <tr>
+            <td><code>Namespace</code></td>
+            <td><span class="pill">K8s</span></td>
+            <td>Isolation logique du projet.</td>
+          </tr>
+          <tr>
+            <td><code>ConfigMap</code></td>
+            <td><span class="pill">K8s</span></td>
+            <td>Configuration non-sensible : région, noms réels des tables/buckets, <b>URLs des services pour les appels inter-services</b>.</td>
+          </tr>
+          <tr>
+            <td><code>Secret</code></td>
+            <td><span class="pill">K8s</span></td>
+            <td><b>Credentials AWS</b> injectés dans les pods. Créé via <code>kubectl create secret</code>, jamais commité.</td>
+          </tr>
+          <tr>
+            <td><code>Deployment</code> ×3 + <code>Service NodePort</code> ×3</td>
+            <td><span class="pill">K8s</span></td>
+            <td>Une charge de travail et une exposition par microservice.</td>
+          </tr>
+          <tr>
+            <td><code>CronJob</code></td>
+            <td><span class="pill">K8s</span></td>
+            <td>Exécution planifiée du batch d'export DynamoDB → S3.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout aws" style="margin-top: 20px;">
+      <b>Sécurité AWS — règles non négociables.</b> Buckets S3 avec <b>Public Access Block</b>
+      activé et <b>chiffrement au repos</b> (SSE-S3 minimum). Les billets ne sont accessibles
+      que via des URLs à durée limitée. Les credentials AWS vivent uniquement dans un Secret
+      Kubernetes créé via <code>kubectl create secret</code>. En fin de TP, toutes les ressources
+      AWS doivent pouvoir être détruites en une seule commande.
+    </div>
+  </section>
+
+  <!-- 7. LIVRABLES -->
+  <section>
+    <h2 class="section-title"><span class="num">07</span> Livrables attendus<span class="bar"></span></h2>
+    <p class="section-sub">À remettre en fin de TP.</p>
+    <ul class="checklist">
+      <li>Un dépôt Git contenant le code source des trois microservices et du job batch, en répertoires distincts.</li>
+      <li>Un <b>Dockerfile</b> par composant, produisant une image conteneur fonctionnelle.</li>
+      <li>Un dossier <code>k8s/</code> applicable par un simple <code>kubectl apply -f k8s/</code>.</li>
+      <li>Un fichier de configuration Kind permettant de recréer le cluster (3 nœuds, mappings de ports) à l'identique.</li>
+      <li>Un dossier <code>scripts/</code> avec les scripts AWS CLI de <b>création</b> et de <b>suppression</b> des ressources.</li>
+      <li>Un <code>README.md</code> d'une page : démarrage complet depuis un poste vierge avec un compte AWS configuré.</li>
+      <li>Une démonstration de bout en bout : création d'un événement, <b>réservation traversant les trois services</b>, téléchargement du billet depuis S3, vérification de la décrémentation des places, cas du conflit (plus assez de places), déclenchement manuel du CronJob et vérification de l'export.</li>
+      <li>Une démonstration de <b>résilience</b> : comportement du système lorsqu'un des services aval est arrêté.</li>
+      <li><b>Preuve du nettoyage</b> : exécution du script de suppression et capture montrant la destruction des buckets et tables.</li>
+    </ul>
+  </section>
+
+  <!-- 8. ÉVALUATION -->
+  <section>
+    <h2 class="section-title"><span class="num">08</span> Critères d'évaluation<span class="bar"></span></h2>
+    <p class="section-sub">Sur quoi votre travail sera noté.</p>
+    <div class="grid-4">
+      <div class="card" style="text-align:center; padding: 22px;">
+        <div style="font-size: 32px; font-weight: 800; color: #8b5cf6; font-family: 'JetBrains Mono', monospace;">30 %</div>
+        <div style="margin-top: 6px; font-weight: 600; color: var(--navy);">Flux inter-services</div>
+        <div style="margin-top: 6px; font-size: 13px; color: var(--muted);">La séquence de réservation traverse correctement les trois services, erreurs propagées proprement.</div>
+      </div>
+      <div class="card" style="text-align:center; padding: 22px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--aws-orange); font-family: 'JetBrains Mono', monospace;">25 %</div>
+        <div style="margin-top: 6px; font-weight: 600; color: var(--navy);">Intégration AWS</div>
+        <div style="margin-top: 6px; font-size: 13px; color: var(--muted);">S3 et DynamoDB correctement utilisés, billets sécurisés, scripts AWS CLI propres.</div>
+      </div>
+      <div class="card" style="text-align:center; padding: 22px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--blue); font-family: 'JetBrains Mono', monospace;">25 %</div>
+        <div style="margin-top: 6px; font-weight: 600; color: var(--navy);">Kubernetes</div>
+        <div style="margin-top: 6px; font-size: 13px; color: var(--muted);">Qualité des manifestes : ConfigMap, Secret, NodePort, CronJob, sondes de santé.</div>
+      </div>
+      <div class="card" style="text-align:center; padding: 22px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--warn); font-family: 'JetBrains Mono', monospace;">20 %</div>
+        <div style="margin-top: 6px; font-weight: 600; color: var(--navy);">Qualité</div>
+        <div style="margin-top: 6px; font-size: 13px; color: var(--muted);">Lisibilité du code, structuration du dépôt, README, déroulé de la démonstration.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 22px;">
+      <b>Bonus possibles</b> : annulation de réservation (avec libération des places et suppression du billet) ;
+      utilisateur IAM dédié à droits restreints ; billets au format PDF ; idempotence de la réservation
+      (rejouer la même demande ne réserve pas deux fois) ; quatrième microservice de notification
+      exploitant une autre brique AWS (SES, SNS…).
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <b>Utopios</b> · Formation DevOps & Cloud Native · TP UtopiosTickets — Microservices Spring Boot collaboratifs sur Kubernetes avec AWS S3 + DynamoDB
+</footer>
+
+</body>
+</html>

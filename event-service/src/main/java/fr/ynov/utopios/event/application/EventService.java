@@ -1,5 +1,6 @@
 package fr.ynov.utopios.event.application;
 
+import fr.ynov.utopios.event.application.exception.NotEnoughSeatsException;
 import fr.ynov.utopios.event.domain.Event;
 import fr.ynov.utopios.event.infrastructure.EventRepository;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,23 @@ public class EventService {
 
     public Optional<Event> getEvent(String id) {
         return eventRepository.findById(id);
+    }
+
+    public void reserveSeats(String id, int seatsToReserve) {
+        Optional<Event> eventOptional = eventRepository.findById(id);
+
+        if (eventOptional.isEmpty()) {
+            throw new IllegalArgumentException("Event not found");
+        }
+
+        Event event = eventOptional.get();
+
+        if (event.getAvailableSeats() < seatsToReserve) {
+            throw new NotEnoughSeatsException("Not enough seats available for this event");
+        }
+
+        event.setAvailableSeats(event.getAvailableSeats() - seatsToReserve);
+        eventRepository.save(event);
     }
 
 }

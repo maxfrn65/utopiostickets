@@ -1,6 +1,7 @@
 package fr.ynov.utopios.booking.infrastructure;
 
 import fr.ynov.utopios.booking.domain.Booking;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbIndex;
@@ -18,8 +19,8 @@ public class BookingRepository {
     private final DynamoDbTable<Booking> bookingTable;
     private final DynamoDbIndex<Booking> customerIndex;
 
-    public BookingRepository(DynamoDbEnhancedClient enhancedClient) {
-        this.bookingTable = enhancedClient.table("utopios-bookings", TableSchema.fromBean(Booking.class));
+    public BookingRepository(DynamoDbEnhancedClient enhancedClient, @Value("${aws.dynamodb.table-bookings:utopios-bookings}") String tableName) {
+        this.bookingTable = enhancedClient.table(tableName, TableSchema.fromBean(Booking.class));
         this.customerIndex = bookingTable.index("customer-index");
     }
 

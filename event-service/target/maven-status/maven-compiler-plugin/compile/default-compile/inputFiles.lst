@@ -1,0 +1,8 @@
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/EventApplication.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/application/EventService.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/application/exception/NotEnoughSeatsException.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/domain/Event.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/domain/EventRepository.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/infrastructure/DynamoDbConfig.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/infrastructure/EventRepository.java
+/Users/maximefourna/Documents/Code/ynov/utopios-tickets/event-service/src/main/java/fr/ynov/utopios/event/web/EventController.java

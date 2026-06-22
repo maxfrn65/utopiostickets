@@ -1,6 +1,7 @@
 package fr.ynov.utopios.event.infrastructure;
 
 import fr.ynov.utopios.event.domain.Event;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
@@ -15,8 +16,8 @@ public class EventRepository {
 
     private final DynamoDbTable<Event> eventTable;
 
-    public EventRepository(DynamoDbEnhancedClient enhancedClient) {
-        this.eventTable = enhancedClient.table("utopios-events", TableSchema.fromBean(Event.class));
+    public EventRepository(DynamoDbEnhancedClient enhancedClient, @Value("${aws.dynamodb.table-events:utopios-events}") String tableName) {
+        this.eventTable = enhancedClient.table(tableName, TableSchema.fromBean(Event.class));
     }
 
     public void save(Event event) {

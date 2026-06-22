@@ -2,9 +2,13 @@ package fr.ynov.utopios.ticket.web;
 
 import fr.ynov.utopios.ticket.domain.TicketInfo;
 import fr.ynov.utopios.ticket.infrastructure.TicketService;
-import lombok.Data;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tickets")
@@ -17,14 +21,8 @@ public class TicketController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public TicketResponse generateTicket(@RequestBody TicketInfo ticketInfo) {
-        String url = ticketService.generateAndUploadTicket(ticketInfo);
-        return new TicketResponse(url);
-    }
-
-    @Data
-    public static class TicketResponse {
-        private final String downloadUrl;
+    public ResponseEntity<Map<String, String>> createTicket(@RequestBody TicketInfo ticketInfo) {
+        String ticketUrl = ticketService.generateAndUploadTicket(ticketInfo);
+        return ResponseEntity.ok(Map.of("downloadUrl", ticketUrl));
     }
 }

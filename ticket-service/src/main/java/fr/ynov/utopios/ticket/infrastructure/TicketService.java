@@ -22,6 +22,9 @@ public class TicketService {
     @Value("${aws.s3.bucket-tickets}")
     private String bucketName;
 
+    @Value("${aws.s3.ticket-duration-minutes:15}")
+    private int ticketDurationMinutes;
+
     public TicketService(S3Client s3Client, S3Presigner s3Presigner) {
         this.s3Client = s3Client;
         this.s3Presigner = s3Presigner;
@@ -48,7 +51,7 @@ public class TicketService {
                 .build();
 
         GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-                .signatureDuration(Duration.ofMinutes(15))
+                .signatureDuration(Duration.ofMinutes(ticketDurationMinutes))
                 .getObjectRequest(getObjectRequest)
                 .build();
 
